@@ -16,9 +16,9 @@ Two build scripts are provided:
 ## 1. Prerequisites
 
 * **OS**: Windows 10 / 11 (64-bit)
-* **Qt SDK**: **Qt 6.9.2 (MinGW 64-bit)** — default path `C:\Qt\6.9.2\mingw_64`
-* **Compiler**: **MinGW-w64 13.1.0 (64-bit)** — install via Qt Tools, default path `C:\Qt\Tools\mingw1310_64`
-* **Build system**: CMake 3.16+ and GNU Make (both included with the Qt installer)
+* **Qt SDK**: **Qt 6.12.1 (MinGW 64-bit)** — default path `C:\Qt\6.12.1\mingw_64`
+* **Compiler**: **MinGW-w64 15.1.0 (64-bit)** — install via Qt Tools, default path `C:\Qt\Tools\mingw1510_64`
+* **Build system**: CMake 4.5.1 and GNU Make (both included with the Qt installer)
 * **Internet connection (first build only)**: CMake **FetchContent** downloads
   **AdPlug**, **libbinio** and **munt** (the MT-32 engine) from GitHub during
   the first configure. They are not bundled in this repository. If a munt
@@ -33,8 +33,8 @@ The paths above are defaults. Set `QT_DIR` and `MINGW_DIR` before running a
 script and yours are used instead — no need to edit the script:
 
 ```cmd
-set QT_DIR=D:\Qt\6.9.2\mingw_64
-set MINGW_DIR=D:\Qt\Tools\mingw1310_64
+set QT_DIR=D:\Qt\6.12.1\mingw_64
+set MINGW_DIR=D:\Qt\Tools\mingw1510_64
 build_release.bat
 ```
 
@@ -94,7 +94,7 @@ ROMs are Roland's, and the emulator's licence does not allow redistribution.
 ## 4. Troubleshooting
 
 ### CMake configure error / compiler mismatch
-* **Symptom**: `version: 6.9.2 (64bit)` rejection or `C Compiler not found`.
+* **Symptom**: `version: 6.12.1 (64bit)` rejection or `C Compiler not found`.
 * **Cause**: another MinGW toolchain (e.g. an old 32-bit gcc) earlier in your system PATH.
 * **Fix**: always build through the provided scripts — they pin the compiler paths explicitly.
 
@@ -131,9 +131,9 @@ ROMs are Roland's, and the emulator's licence does not allow redistribution.
 ## 1. 빌드 환경 요구사항
 
 * **OS**: Windows 10 / 11 (64-bit)
-* **Qt SDK**: **Qt 6.9.2 (MinGW 64-bit)** — 기본 경로 `C:\Qt\6.9.2\mingw_64`
-* **컴파일러**: **MinGW-w64 13.1.0 (64-bit)** — Qt 설치 시 Tools에서 제공, 기본 경로 `C:\Qt\Tools\mingw1310_64`
-* **빌드 시스템**: CMake 3.16 이상 + GNU Make (Qt 설치 시 함께 제공)
+* **Qt SDK**: **Qt 6.12.1 (MinGW 64-bit)** — 기본 경로 `C:\Qt\6.12.1\mingw_64`
+* **컴파일러**: **MinGW-w64 15.1.0 (64-bit)** — Qt 설치 시 Tools에서 제공, 기본 경로 `C:\Qt\Tools\mingw1510_64`
+* **빌드 시스템**: CMake 4.5.1 + GNU Make (Qt 설치 시 함께 제공)
 * **인터넷 연결 (최초 빌드 시 필수)**: 최초 CMake 구성 단계에서
   **FetchContent**가 **AdPlug**, **libbinio**, **munt**(MT-32 엔진)를
   GitHub에서 받아 옵니다. 이 저장소에는 포함되어 있지 않습니다. `..\src\munt`에
@@ -148,8 +148,8 @@ ROMs are Roland's, and the emulator's licence does not allow redistribution.
 지정하면 그 경로를 씁니다. 스크립트를 고칠 필요는 없습니다.
 
 ```cmd
-set QT_DIR=D:\Qt\6.9.2\mingw_64
-set MINGW_DIR=D:\Qt\Tools\mingw1310_64
+set QT_DIR=D:\Qt\6.12.1\mingw_64
+set MINGW_DIR=D:\Qt\Tools\mingw1510_64
 build_release.bat
 ```
 
@@ -209,7 +209,7 @@ MT-32 롬과 Nuked-SC55 에뮬레이터는 **절대** 배포판에 들어가지 
 ## 4. 트러블슈팅
 
 ### CMake 구성 에러 / 컴파일러 불일치
-* **증상**: `version: 6.9.2 (64bit)` rejection 또는 `C Compiler not found`.
+* **증상**: `version: 6.12.1 (64bit)` rejection 또는 `C Compiler not found`.
 * **원인**: 시스템 PATH에 다른 MinGW 툴체인(예: 과거 설치한 32-bit gcc)이 먼저 잡히는 경우.
 * **해결**: 반드시 제공된 스크립트로 빌드하세요 — 컴파일러 경로를 명시적으로 고정해 줍니다.
 
