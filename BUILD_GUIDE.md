@@ -18,7 +18,7 @@ Two build scripts are provided:
 * **OS**: Windows 10 / 11 (64-bit)
 * **Qt SDK**: **Qt 6.12.1 (MinGW 64-bit)** — default path `C:\Qt\6.12.1\mingw_64`
 * **Compiler**: **MinGW-w64 15.1.0 (64-bit)** — install via Qt Tools, default path `C:\Qt\Tools\mingw1510_64`
-* **Build system**: CMake 4.5.1 and GNU Make (both included with the Qt installer)
+* **Build system**: CMake 4.5.1 (install separately) and GNU Make (included with the MinGW toolchain)
 * **Internet connection (first build only)**: CMake **FetchContent** downloads
   **AdPlug**, **libbinio** and **munt** (the MT-32 engine) from GitHub during
   the first configure. They are not bundled in this repository. If a munt
@@ -133,7 +133,7 @@ ROMs are Roland's, and the emulator's licence does not allow redistribution.
 * **OS**: Windows 10 / 11 (64-bit)
 * **Qt SDK**: **Qt 6.12.1 (MinGW 64-bit)** — 기본 경로 `C:\Qt\6.12.1\mingw_64`
 * **컴파일러**: **MinGW-w64 15.1.0 (64-bit)** — Qt 설치 시 Tools에서 제공, 기본 경로 `C:\Qt\Tools\mingw1510_64`
-* **빌드 시스템**: CMake 4.5.1 + GNU Make (Qt 설치 시 함께 제공)
+* **빌드 시스템**: CMake 4.5.1 (별도 설치) + GNU Make (MinGW 도구 체인에 포함)
 * **인터넷 연결 (최초 빌드 시 필수)**: 최초 CMake 구성 단계에서
   **FetchContent**가 **AdPlug**, **libbinio**, **munt**(MT-32 엔진)를
   GitHub에서 받아 옵니다. 이 저장소에는 포함되어 있지 않습니다. `..\src\munt`에
