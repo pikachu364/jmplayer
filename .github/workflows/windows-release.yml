@@ -92,16 +92,12 @@ jobs:
               Suffix = 'KO'
               OldExe = 'JMPlayer_V3.1.1.exe'
               NewExe = "JMPlayer_$($env:RELEASE_TAG).exe"
-              Manual = 'docs/MANUAL.ko.md'
-              ManualName = 'MANUAL_KO.md'
             },
             @{
               Directory = 'release_eng'
               Suffix = 'EN'
               OldExe = 'JMPlayer_V3.1.1_ENG.exe'
               NewExe = "JMPlayer_$($env:RELEASE_TAG)_ENG.exe"
-              Manual = 'docs/MANUAL.en.md'
-              ManualName = 'MANUAL_EN.md'
             }
           )
 
@@ -114,7 +110,6 @@ jobs:
 
             Rename-Item -Path $exe -NewName $package.NewExe
             Copy-Item LICENSE.md (Join-Path $directory 'LICENSES.md')
-            Copy-Item $package.Manual (Join-Path $directory $package.ManualName)
 
             if (-not (Test-Path (Join-Path $directory 'Qt6Core.dll'))) {
               throw "Qt deployment is incomplete: Qt6Core.dll is missing from $directory"
@@ -122,7 +117,8 @@ jobs:
             if (-not (Test-Path (Join-Path $directory 'platforms/qwindows.dll'))) {
               throw "Qt deployment is incomplete: platforms/qwindows.dll is missing from $directory"
             }
-            if (-not (Test-Path (Join-Path $directory 'libmt32emu-2.dll'))) {
+            if (-not (Test-Path (Join-Path $directory 'libmt32emu-2.dll')) -and
+                -not (Test-Path (Join-Path $directory 'libmt32emu.dll'))) {
               throw "MT-32 runtime DLL is missing from $directory"
             }
 
