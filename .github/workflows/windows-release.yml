@@ -38,7 +38,7 @@ jobs:
           host: windows
           target: desktop
           arch: win64_mingw
-          tools: 'tools_mingw1310'
+          tools: 'tools_mingw1510'
           modules: 'qtmultimedia'
           cache: true
 
@@ -52,7 +52,7 @@ jobs:
           $checksums = Invoke-RestMethod "$releaseUrl/cmake-$version-SHA-256.txt"
           $line = $checksums -split "`n" | Where-Object { $_ -match [regex]::Escape($archiveName) } | Select-Object -First 1
           if (-not $line) { throw "Could not find SHA-256 for $archiveName" }
-          $expected = ($line -split '\\s+')[0].ToLowerInvariant()
+          $expected = ($line -split '\s+')[0].ToLowerInvariant()
           Invoke-WebRequest "$releaseUrl/$archiveName" -OutFile $archive
           $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actual -ne $expected) { throw "CMake archive SHA-256 mismatch" }
