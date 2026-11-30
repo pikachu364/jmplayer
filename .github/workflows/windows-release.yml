@@ -1,0 +1,148 @@
+name: Windows Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build (for example, v0.0.1)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Windows Release / Qt 6.9.2 / MinGW 13.1.0
+    runs-on: windows-2022
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Install Qt and MinGW
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.9.2'
+          host: windows
+          target: desktop
+          arch: win64_mingw
+          tools: 'tools_mingw1310'
+          modules: 'qtmultimedia'
+          cache: true
+
+      - name: Configure build environment
+        shell: pwsh
+        run: |
+          $qtDir = $env:QT_ROOT_DIR
+          if (-not $qtDir -or -not (Test-Path (Join-Path $qtDir 'bin\qmake.exe'))) {
+            throw "Qt 6.9.2 was not installed at QT_ROOT_DIR: $qtDir"
+          }
+
+          $qtBase = Split-Path (Split-Path $qtDir -Parent) -Parent
+          $mingwDir = Join-Path $qtBase 'Tools\mingw1310_64'
+          if (-not (Test-Path (Join-Path $mingwDir 'bin\g++.exe'))) {
+            throw "MinGW 13.1.0 was not found: $mingwDir"
+          }
+
+          "QT_DIR=$qtDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "MINGW_DIR=$mingwDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+          & (Join-Path $mingwDir 'bin\g++.exe') --version
+          & (Join-Path $qtDir 'bin\qmake.exe') -query QT_VERSION
+          cmake --version
+
+      - name: Build Korean UI package
+        shell: pwsh
+        run: |
+          cmd.exe /d /c "build_release.bat nopause"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Korean UI release build failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Build English UI package
+        shell: pwsh
+        run: |
+          cmd.exe /d /c "build_release_ENG.bat nopause"
+          if ($LASTEXITCODE -ne 0) {
+            throw "English UI release build failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Prepare and archive release packages
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+([-.].*)?$') {
+            throw "Unexpected release tag: $env:RELEASE_TAG"
+          }
+
+          $packages = @(
+            @{
+              Directory = 'release'
+              Suffix = 'KO'
+              OldExe = 'JMPlayer_V3.1.1.exe'
+              NewExe = "JMPlayer_$($env:RELEASE_TAG).exe"
+            },
+            @{
+              Directory = 'release_eng'
+              Suffix = 'EN'
+              OldExe = 'JMPlayer_V3.1.1_ENG.exe'
+              NewExe = "JMPlayer_$($env:RELEASE_TAG)_ENG.exe"
+            }
+          )
+
+          foreach ($package in $packages) {
+            $directory = $package.Directory
+            $exe = Join-Path $directory $package.OldExe
+            if (-not (Test-Path $exe)) {
+              throw "Expected executable was not produced: $exe"
+            }
+
+            Rename-Item -Path $exe -NewName $package.NewExe
+            Copy-Item LICENSE.md (Join-Path $directory 'LICENSES.md')
+
+            if (-not (Test-Path (Join-Path $directory 'Qt6Core.dll'))) {
+              throw "Qt deployment is incomplete: Qt6Core.dll is missing from $directory"
+            }
+            if (-not (Test-Path (Join-Path $directory 'platforms/qwindows.dll'))) {
+              throw "Qt deployment is incomplete: platforms/qwindows.dll is missing from $directory"
+            }
+            if (-not (Test-Path (Join-Path $directory 'libmt32emu-2.dll')) -and
+                -not (Test-Path (Join-Path $directory 'libmt32emu.dll'))) {
+              throw "MT-32 runtime DLL is missing from $directory"
+            }
+
+            $archive = "JMPlayer_$($env:RELEASE_TAG)_$($package.Suffix).zip"
+            Compress-Archive -Path (Join-Path $directory '*') -DestinationPath $archive -CompressionLevel Optimal
+            Write-Host "Created $archive"
+          }
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: JMPlayer ${{ inputs.tag || github.ref_name }}
+          body: |
+            Windows 64-bit release packages built on GitHub Actions.
+
+            - Korean UI: `JMPlayer_${{ inputs.tag || github.ref_name }}_KO.zip`
+            - English UI: `JMPlayer_${{ inputs.tag || github.ref_name }}_EN.zip`
+
+            Built with Qt 6.9.2 and MinGW 13.1.0. Each ZIP includes the application, deployed Qt dependencies, required data files, and license information.
+          files: |
+            JMPlayer_${{ inputs.tag || github.ref_name }}_KO.zip
+            JMPlayer_${{ inputs.tag || github.ref_name }}_EN.zip
+          draft: false
+          prerelease: false
+          make_latest: true
+          fail_on_unmatched_files: true
