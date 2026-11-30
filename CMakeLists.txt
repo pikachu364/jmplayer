@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Find Qt6
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Multimedia Network)
+find_package(Qt6 REQUIRED COMPONENTS Core CorePrivate Gui GuiPrivate Widgets Multimedia Network)
 
 # Qt6 automatic MOC
 set(CMAKE_AUTOMOC ON)
