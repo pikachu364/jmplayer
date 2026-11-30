@@ -42,6 +42,24 @@ jobs:
           modules: 'qtmultimedia'
           cache: true
 
+      - name: Install CMake 4.5.1
+        shell: pwsh
+        run: |
+          $version = '4.5.1'
+          $archiveName = "cmake-$version-windows-x86_64.zip"
+          $archive = Join-Path $env:RUNNER_TEMP $archiveName
+          $releaseUrl = "https://github.com/Kitware/CMake/releases/download/v$version"
+          $checksums = Invoke-RestMethod "$releaseUrl/cmake-$version-SHA-256.txt"
+          $line = $checksums -split "`n" | Where-Object { $_ -match [regex]::Escape($archiveName) } | Select-Object -First 1
+          if (-not $line) { throw "Could not find SHA-256 for $archiveName" }
+          $expected = ($line -split '\\s+')[0].ToLowerInvariant()
+          Invoke-WebRequest "$releaseUrl/$archiveName" -OutFile $archive
+          $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "CMake archive SHA-256 mismatch" }
+          $destination = Join-Path $env:RUNNER_TEMP "cmake-$version"
+          Expand-Archive $archive $destination -Force
+          "$destination\cmake-$version-windows-x86_64\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
       - name: Configure build environment
         shell: pwsh
         run: |
