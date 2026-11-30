@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   release:
-    name: Windows Release / Qt 6.9.2 / MinGW 13.1.0
+    name: Windows Release / Qt 6.12.1 / MinGW 15.1.0
     runs-on: windows-2022
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -34,26 +34,44 @@ jobs:
       - name: Install Qt and MinGW
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.9.2'
+          version: '6.12.1'
           host: windows
           target: desktop
           arch: win64_mingw
-          tools: 'tools_mingw1310'
+          tools: 'tools_mingw1510'
           modules: 'qtmultimedia'
           cache: true
+
+      - name: Install CMake 4.5.1
+        shell: pwsh
+        run: |
+          $version = '4.5.1'
+          $archiveName = "cmake-$version-windows-x86_64.zip"
+          $archive = Join-Path $env:RUNNER_TEMP $archiveName
+          $releaseUrl = "https://github.com/Kitware/CMake/releases/download/v$version"
+          $checksums = Invoke-RestMethod "$releaseUrl/cmake-$version-SHA-256.txt"
+          $line = $checksums -split "`n" | Where-Object { $_ -match [regex]::Escape($archiveName) } | Select-Object -First 1
+          if (-not $line) { throw "Could not find SHA-256 for $archiveName" }
+          $expected = ($line -split '\s+')[0].ToLowerInvariant()
+          Invoke-WebRequest "$releaseUrl/$archiveName" -OutFile $archive
+          $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "CMake archive SHA-256 mismatch" }
+          $destination = Join-Path $env:RUNNER_TEMP "cmake-$version"
+          Expand-Archive $archive $destination -Force
+          "$destination\cmake-$version-windows-x86_64\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
       - name: Configure build environment
         shell: pwsh
         run: |
           $qtDir = $env:QT_ROOT_DIR
           if (-not $qtDir -or -not (Test-Path (Join-Path $qtDir 'bin\qmake.exe'))) {
-            throw "Qt 6.9.2 was not installed at QT_ROOT_DIR: $qtDir"
+            throw "Qt 6.12.1 was not installed at QT_ROOT_DIR: $qtDir"
           }
 
           $qtBase = Split-Path (Split-Path $qtDir -Parent) -Parent
-          $mingwDir = Join-Path $qtBase 'Tools\mingw1310_64'
+          $mingwDir = Join-Path $qtBase 'Tools\mingw1510_64'
           if (-not (Test-Path (Join-Path $mingwDir 'bin\g++.exe'))) {
-            throw "MinGW 13.1.0 was not found: $mingwDir"
+            throw "MinGW 15.1.0 was not found: $mingwDir"
           }
 
           "QT_DIR=$qtDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -138,7 +156,7 @@ jobs:
             - Korean UI: `JMPlayer_${{ inputs.tag || github.ref_name }}_KO.zip`
             - English UI: `JMPlayer_${{ inputs.tag || github.ref_name }}_EN.zip`
 
-            Built with Qt 6.9.2 and MinGW 13.1.0. Each ZIP includes the application, deployed Qt dependencies, required data files, and license information.
+            Built with Qt 6.12.1 and MinGW 15.1.0. Each ZIP includes the application, deployed Qt dependencies, required data files, and license information.
           files: |
             JMPlayer_${{ inputs.tag || github.ref_name }}_KO.zip
             JMPlayer_${{ inputs.tag || github.ref_name }}_EN.zip

@@ -40,11 +40,11 @@ REM Toolchain locations. These are DEFAULTS, not fixed paths: set QT_DIR and
 REM MINGW_DIR in the environment beforehand and yours are used instead, so the
 REM script works on a machine that keeps Qt somewhere else.
 REM
-REM   set QT_DIR=D:\Qt\6.9.2\mingw_64
-REM   set MINGW_DIR=D:\Qt\Tools\mingw1310_64
+REM   set QT_DIR=D:\Qt\6.12.1\mingw_64
+REM   set MINGW_DIR=D:\Qt\Tools\mingw1510_64
 REM   build_release_ENG.bat
-if not defined QT_DIR    set QT_DIR=C:\Qt\6.9.2\mingw_64
-if not defined MINGW_DIR set MINGW_DIR=C:\Qt\Tools\mingw1310_64
+if not defined QT_DIR    set QT_DIR=C:\Qt\6.12.1\mingw_64
+if not defined MINGW_DIR set MINGW_DIR=C:\Qt\Tools\mingw1510_64
 set PATH=%QT_DIR%\bin;%MINGW_DIR%\bin;%PATH%
 
 echo Setting up Qt6 environment...
@@ -78,7 +78,7 @@ echo [2/5] Configuring with CMake (ENGLISH_UI=ON)...
 cd /d "%BUILD_DIR%"
 REM Explicit compiler paths prevent CMake from auto-detecting 32-bit gcc
 REM (e.g. C:\MinGW\bin\gcc.exe), which causes a Qt6 64-bit mismatch failure
-REM with the message: "version: 6.9.2 (64bit)" rejection.
+REM with the message: "version: 6.12.1 (64bit)" rejection.
 REM Forward slashes: CMake treats a backslash as an escape, and a Windows path
 REM pasted straight in makes CMakeRCCompiler.cmake fail to parse on the next run.
 set "QT_DIR_FS=%QT_DIR:\=/%"

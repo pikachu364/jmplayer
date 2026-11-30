@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Windows / Qt 6.9.2 / MinGW 13.1.0
+    name: Windows Release Build / Qt 6.12.1 / MinGW 15.1.0 / CMake 4.5.1
     runs-on: windows-2022
 
     steps:
@@ -28,28 +28,90 @@ jobs:
       - name: Install Qt and MinGW
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.9.2'
+          version: '6.12.1'
           host: windows
           target: desktop
           arch: win64_mingw
-          tools: 'tools_mingw1310'
+          tools: 'tools_mingw1510'
           modules: 'qtmultimedia'
           cache: true
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'
 
-      - name: Show toolchain versions
+      - name: Install CMake 4.5.1
         shell: pwsh
         run: |
+          $version = '4.5.1'
+          $archiveName = "cmake-$version-windows-x86_64.zip"
+          $archive = Join-Path $env:RUNNER_TEMP $archiveName
+          $releaseUrl = "https://github.com/Kitware/CMake/releases/download/v$version"
+          $checksums = Invoke-RestMethod "$releaseUrl/cmake-$version-SHA-256.txt"
+          $line = $checksums -split "`n" | Where-Object { $_ -match [regex]::Escape($archiveName) } | Select-Object -First 1
+          if (-not $line) { throw "Could not find SHA-256 for $archiveName" }
+          $expected = ($line -split '\s+')[0].ToLowerInvariant()
+          Invoke-WebRequest "$releaseUrl/$archiveName" -OutFile $archive
+          $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "CMake archive SHA-256 mismatch" }
+          $destination = Join-Path $env:RUNNER_TEMP "cmake-$version"
+          Expand-Archive $archive $destination -Force
+          "$destination\cmake-$version-windows-x86_64\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Configure build environment
+        shell: pwsh
+        run: |
+          $qtDir = $env:QT_ROOT_DIR
+          if (-not $qtDir -or -not (Test-Path (Join-Path $qtDir 'bin\qmake.exe'))) {
+            throw "Qt 6.12.1 was not installed at QT_ROOT_DIR: $qtDir"
+          }
+          $qtBase = Split-Path (Split-Path $qtDir -Parent) -Parent
+          $mingwDir = Join-Path $qtBase 'Tools\mingw1510_64'
+          if (-not (Test-Path (Join-Path $mingwDir 'bin\g++.exe'))) {
+            throw "MinGW 15.1.0 was not found: $mingwDir"
+          }
+          "QT_DIR=$qtDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "MINGW_DIR=$mingwDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & (Join-Path $mingwDir 'bin\g++.exe') --version
+          & (Join-Path $qtDir 'bin\qmake.exe') -query QT_VERSION
           cmake --version
-          g++ --version
-          qmake -query QT_VERSION
 
-      - name: Configure
+      - name: Build Korean release package
         shell: pwsh
         run: |
-          cmake -S . -B build -G "MinGW Makefiles" `
-            -DCMAKE_BUILD_TYPE=Release `
-            "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
+          cmd.exe /d /c "build_release.bat nopause"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Korean release build failed with exit code $LASTEXITCODE"
+          }
 
-      - name: Build
+      - name: Build English release package
         shell: pwsh
-        run: cmake --build build --config Release --parallel 4
+        run: |
+          cmd.exe /d /c "build_release_ENG.bat nopause"
+          if ($LASTEXITCODE -ne 0) {
+            throw "English release build failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Archive release packages
+        shell: pwsh
+        run: |
+          $packages = @(
+            @{ Directory = 'release'; Archive = 'JMPlayer_Qt6.12.1_MinGW15.1.0_KO.zip'; Exe = 'JMPlayer_V3.1.1.exe' },
+            @{ Directory = 'release_eng'; Archive = 'JMPlayer_Qt6.12.1_MinGW15.1.0_EN.zip'; Exe = 'JMPlayer_V3.1.1_ENG.exe' }
+          )
+          foreach ($package in $packages) {
+            if (-not (Test-Path (Join-Path $package.Directory $package.Exe))) {
+              throw "Expected executable is missing: $($package.Directory)\$($package.Exe)"
+            }
+            if (-not (Test-Path (Join-Path $package.Directory 'Qt6Core.dll'))) {
+              throw "Qt deployment is incomplete in $($package.Directory)"
+            }
+            Compress-Archive -Path (Join-Path $package.Directory '*') -DestinationPath $package.Archive -CompressionLevel Optimal
+          }
+
+      - name: Upload Windows release packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: JMPlayer-Windows-Qt6.12.1-MinGW15.1.0
+          path: |
+            JMPlayer_Qt6.12.1_MinGW15.1.0_KO.zip
+            JMPlayer_Qt6.12.1_MinGW15.1.0_EN.zip
+          if-no-files-found: error
+          retention-days: 14
