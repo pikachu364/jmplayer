@@ -41,6 +41,7 @@ jobs:
           tools: 'tools_mingw1510'
           modules: 'qtmultimedia'
           cache: true
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'
 
       - name: Install CMake 4.5.1
         shell: pwsh
