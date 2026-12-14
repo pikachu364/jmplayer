@@ -1,5 +1,5 @@
 /**
- * emu2413 v1.7.0
+ * emu2413 v1.7.1
  * https://github.com/digital-sound-antiques/emu2413
  * Copyright (C) 2026 Mitsutaka Okazaki
  *
@@ -828,6 +828,13 @@ static INLINE void calc_envelope(OPLL_SLOT *slot, OPLL_SLOT *buddy, uint16_t eg_
       s = lookup_attack_step(slot, eg_counter);
       if (0 < s) {
         slot->eg_out = max(0, ((int)slot->eg_out - (slot->eg_out >> s) - 1));
+      }
+    }
+  } else if (slot->eg_state == DECAY) {
+    // The envelope must not progress once it has reached SL.
+    if ((slot->eg_out >> 3) != slot->patch->SL) {
+      if (slot->eg_rate_h > 0 && (eg_counter & mask) == 0) {
+        slot->eg_out = min(EG_MUTE, slot->eg_out + lookup_decay_step(slot, eg_counter));
       }
     }
   } else {
