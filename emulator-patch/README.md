@@ -14,8 +14,34 @@
 > **their** licence — so a build made this way must not be sold or used
 > commercially, and if you pass one on you must include its complete source.
 
-`nuked-sc55-uart-routing.patch` changes where Nuked-SC55 delivers bytes that
-arrive on its serial port.
+`nuked-sc55-uart-routing.patch` modifies **Nuked-SC55-GUI-Float** so that MIDI
+bytes sent to its serial input are delivered to the emulator's main-MCU MIDI
+input instead of its emulated RS-232 receiver. It is intended for one specific
+setup: **jmp sends MIDI to a patched Nuked-SC55 process through a Windows named
+pipe**.
+
+## Do you need this patch?
+
+Usually, no. This patch is only for the Nuked-SC55 named-pipe connection described
+above. It is not a general MIDI patch and it does not modify Gearmulator or its
+88emu plugin.
+
+| Your setup | Need this patch? |
+|---|---|
+| Gearmulator **88emu** used as a VST3/CLAP (or other supported) instrument | **No** |
+| MIDI sent to Gearmulator through **loopMIDI** | **No** |
+| Nuked-SC55 connected to jmp through a **named pipe** | **Yes** |
+| Nuked-SC55 receiving MIDI through a normal MIDI port or loopMIDI | **No** — use the unpatched emulator |
+
+In the Gearmulator setup, select the 88emu plugin in your DAW/host and route
+jmp's MIDI output to the host's MIDI input using your usual MIDI routing. The
+Nuked-SC55 patch is unrelated to that path. Gearmulator's 88emu emulates Roland
+MT-32 and Sound Canvas family devices; it is a separate project from
+Nuked-SC55-GUI-Float.
+
+If you are not using Nuked-SC55 over a named pipe, you can ignore this folder
+and its build instructions. The remainder of this document explains the
+technical reason for the patch and how to build that specific patched emulator.
 
 ## Why
 
@@ -257,7 +283,7 @@ You still need **Git**, **CMake** and a **MinGW C++23 toolchain** installed.
 Qt's MinGW is used by default; point `MINGW_DIR` at yours if it lives elsewhere:
 
 ```bat
-set MINGW_DIR=C:\Qt\Tools\mingw1310_64
+set MINGW_DIR=C:\Qt\Tools\mingw1510_64
 build_patched_sc55.bat
 ```
 
