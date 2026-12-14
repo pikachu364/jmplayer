@@ -20,7 +20,7 @@ REM
 REM Requirements (Windows):
 REM   - Git, CMake
 REM   - MinGW toolchain. By default Qt's is used (same as jmp):
-REM       set MINGW_DIR=C:\Qt\Tools\mingw1310_64        (override if elsewhere)
+REM       set MINGW_DIR=C:\Qt\Tools\mingw1510_64        (override if elsewhere)
 REM   - SDL2 MinGW development package. Point SDL2_ROOT at the UNZIPPED folder
 REM     that contains x86_64-w64-mingw32\ :
 REM       set SDL2_ROOT=C:\path\to\SDL2-2.30.12
@@ -36,7 +36,7 @@ set SRC_DIR=%~dp0Nuked-SC55-GUI-Float
 set BUILD_DIR=%SRC_DIR%\build
 set OUT_DIR=%~dp0..\NukedSC55
 
-if not defined MINGW_DIR set MINGW_DIR=C:\Qt\Tools\mingw1310_64
+if not defined MINGW_DIR set MINGW_DIR=C:\Qt\Tools\mingw1510_64
 set PATH=%MINGW_DIR%\bin;%PATH%
 
 echo.
